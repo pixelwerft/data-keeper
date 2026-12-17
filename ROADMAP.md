@@ -22,3 +22,4 @@
   remote monitoring allowed per environment on the information tab
 - 1.6.1 – compiled templates cleared after an update
 - 1.6.2 – queue watch, deleting several rows at once, an overview that survives a failing part
+- 1.6.3 – clearing change records works while saves happen in the background

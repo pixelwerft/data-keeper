@@ -13,6 +13,9 @@ use Craft;
  */
 abstract class Action
 {
+    /** The moment the person saw the numbers, for an action that {@see snapshots()}; null: now. */
+    protected ?\DateTimeImmutable $asOf = null;
+
     /** Stable identifier, used in the address, on the console and in the stored results. */
     abstract public function id(): string;
 
@@ -70,6 +73,30 @@ abstract class Action
     public function permanent(): bool
     {
         return true;
+    }
+
+    /**
+     * Whether the action can work on what was there when a person saw the numbers (see {@see asOf()}) instead of on
+     * what is there now. Such an action still runs while new data keeps arriving – what arrived after the page was shown
+     * stays for the next time. The guard stays: it never removes more than was shown, but it may remove less, if part of
+     * it changed in the meantime.
+     *
+     * An action that cannot tell old from new data says no, and is skipped as soon as its numbers changed at all.
+     */
+    public function snapshots(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Fixes the moment the action looks at (only for an action that {@see snapshots()}; others ignore it).
+     *
+     * @return $this
+     */
+    public function asOf(?\DateTimeInterface $at): static
+    {
+        $this->asOf = $at && $this->snapshots() ? \DateTimeImmutable::createFromInterface($at) : null;
+        return $this;
     }
 
     protected static function t(string $message, array $params = []): string

@@ -46,12 +46,15 @@ class Cleanup extends Component
     /**
      * What every rule would remove now (also the ones that are switched off), for the page.
      *
+     * @param \DateTimeInterface|null $asOf count the age limits back from this moment instead of from now
+     *        (see {@see Rule::asOf()})
      * @return array<string, array{rule: Rule, preview: array}>
      */
-    public function previews(): array
+    public function previews(?\DateTimeInterface $asOf = null): array
     {
         $out = [];
         foreach ($this->allRules() as $id => $rule) {
+            $rule->asOf($asOf);
             $out[$id] = ['rule' => $rule, 'preview' => $rule->preview()];
         }
         return $out;
@@ -85,9 +88,12 @@ class Cleanup extends Component
      * @param callable(string, int, int): void|null $progress receives (rule id, done, total)
      * @param array<string, int>|null $confirmed what a person confirmed per rule id: a rule that would now remove more
      *        than that is skipped (status `changed`), so a run never removes more than was shown and confirmed
+     * @param \DateTimeInterface|null $asOf when the person saw the numbers: every rule counts its age limit back from
+     *        that moment (see {@see Rule::asOf()}), so what only became old enough since – change records of a sync
+     *        that was running a month ago, for example – neither trips the guard nor goes; null: from now
      * @return array{at: string, apply: bool, source: string, ok: bool, removed: int, results: array<string, array>}
      */
-    public function run(bool $apply, ?array $only = null, string $source = 'console', ?callable $progress = null, ?array $confirmed = null): array
+    public function run(bool $apply, ?array $only = null, string $source = 'console', ?callable $progress = null, ?array $confirmed = null, ?\DateTimeInterface $asOf = null): array
     {
         $results = [];
         $removedTotal = 0;
@@ -101,6 +107,7 @@ class Cleanup extends Component
                 $results[$id] = ['label' => $rule->label(), 'status' => 'off', 'would' => null, 'removed' => 0, 'error' => null];
                 continue;
             }
+            $rule->asOf($asOf);
             $would = $rule->preview()['count'];
             if ($apply && $confirmed !== null && $would > ($confirmed[$id] ?? 0)) {
                 $results[$id] = ['label' => $rule->label(), 'status' => 'changed', 'would' => $would, 'removed' => 0, 'error' => null];

@@ -5,6 +5,7 @@ namespace pixelwerft\datakeeper\jobs;
 use craft\i18n\Translation;
 use craft\queue\BaseJob;
 use pixelwerft\datakeeper\DataKeeper;
+use pixelwerft\datakeeper\helpers\Snapshot;
 
 /**
  * Optional queue job: runs the retention cleanup (the rules that are switched on) and measures afterwards.
@@ -23,6 +24,9 @@ class RunJob extends BaseJob
     /** @var array<string, int>|null per rule id, what a person confirmed; a rule that would now remove more is skipped */
     public ?array $confirmed = null;
 
+    /** @var int|null when the person saw the numbers (Unix timestamp); the age limits count back from then */
+    public ?int $asOf = null;
+
     /**
      * @inheritdoc
      */
@@ -34,7 +38,7 @@ class RunJob extends BaseJob
             if ($total > 0) {
                 $this->setProgress($queue, 0.9 * $done / $total, $rule);
             }
-        }, $this->confirmed);
+        }, $this->confirmed, Snapshot::at($this->asOf, time()));
 
         $this->setProgress($queue, 0.95, 'measuring');
         $plugin->measurements->measure();

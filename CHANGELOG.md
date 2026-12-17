@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.6.3 - 2026-12-17
+
+### Fixed
+- «Clear change records» was always skipped with «the numbers changed» while something saved elements in the
+  background – a sync, an import, a busy editor: every save writes change records, so the number counted when the job
+  ran was always higher than the confirmed one. The action now removes only the records that were there when the
+  dialog was shown; records written afterwards stay for the next time. It still never removes more than was shown, and
+  records of entries with drafts still stay.
+- The same on the *Cleanup* page: the age limits now count back from the moment the page was shown, so rows that only
+  become old enough while the run waits in the queue no longer make a rule skip – they go with the next run. A rule
+  that would remove more than was shown for any other reason is still skipped.
+
+### Changed
+- Confirming a run no longer fails when the numbers went down since the page was shown (something was changed or
+  removed in the meantime) – for «Clear change records» and the *Cleanup* page; less than was shown is removed. The
+  other actions that remove data – «Empty the trash», «Clear log files» – still want exactly the numbers that were shown.
+
 ## 1.6.2 - 2026-11-19
 
 ### Added

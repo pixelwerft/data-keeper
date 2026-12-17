@@ -171,7 +171,7 @@ values typed into the settings page are saved in the project config, which usual
 1. A rule does nothing until **switched on** in the settings (or the config file).
 2. Even then it only removes when a run is **applied**: on the *Cleanup* page by confirming, on the console with
    `--apply`. Without it a console run is a dry run.
-3. The *Cleanup* page runs the cleanup **in the queue**, never inside a web request, and the job removes no more per rule than was shown and confirmed – if more has piled up in between, that rule is skipped.
+3. The *Cleanup* page runs the cleanup **in the queue**, never inside a web request, and the job removes no more per rule than was shown and confirmed – if more has piled up in between, that rule is skipped. The age limits count back from the moment the page was shown, so what only became old enough since waits for the next run instead of stopping this one.
 4. Deleted versions, files and rows are gone. Make sure you have a backup you trust before the first run.
 
 ## Notifications
@@ -263,7 +263,7 @@ Craft’s queue manager. A job that failed shows there too.
 | --- | --- | --- |
 | Database | *Optimize tables* | `OPTIMIZE TABLE` on MySQL and MariaDB (the table is rebuilt, unused space is given back), `VACUUM (ANALYZE)` on PostgreSQL. No data is changed. Worth it after a lot was removed. |
 | Database | *Check tables* | `CHECK TABLE` on MySQL and MariaDB: lists what the database reports. Nothing is changed and nothing is repaired – `REPAIR TABLE` does not work with InnoDB, the engine Craft needs; a damaged table is restored from a backup. Not offered on PostgreSQL. |
-| Change records | *Clear* | Removes the change records Craft does not need, whatever their age. Records of entries with drafts stay. |
+| Change records | *Clear* | Removes the change records Craft does not need, whatever their age. Records of entries with drafts stay. Only the records that were there when the dialog was shown go: every save writes new ones, so while a sync or an import is running the number never stands still – what was written after the dialog opened stays for the next time. |
 | Deleted elements | *Clear* | Empties the trash with Craft’s own garbage collection, as `craft gc --delete-all-trashed` does. The dialog says what the trash is and what it holds (see below). |
 | Backups | *Compress* | Packs every backup that lies in the folder as a plain `.sql` file into a `.sql.zip` next to it and removes the plain file once the zip was checked. The date of the backup stays, and `craft db/restore` takes the zip as it is. Backups that are compressed already are left alone. |
 | Backups | *Files* | Lists the files in the backup folder. Delete one with its trash button, or tick several and delete them together; the browser asks «really?» first. |

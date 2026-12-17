@@ -52,6 +52,7 @@
         {{ csrfInput() }}
         {{ actionInput('data-keeper/cleanup/run') }}
         <input type="hidden" name="confirmedCount" value="{{ wouldRemove }}">
+        <input type="hidden" name="asOf" value="{{ asOf|hash }}">
         <h2>{{ 'Run the cleanup'|t('data-keeper') }}</h2>
         <p>{{ '{rules, plural, one{The rule that is on will} other{The # rules that are on will}} permanently remove {count} items. This cannot be undone – make sure there is a backup you trust.'|t('data-keeper', { rules: enabledCount, count: wouldRemove|number }) }}</p>
         <label class="dk-check"><input type="checkbox" required> {{ 'I understand that this is permanent.'|t('data-keeper') }}</label>

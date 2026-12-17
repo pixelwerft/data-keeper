@@ -7,6 +7,7 @@ use craft\base\Component;
 use craft\helpers\Queue as QueueHelper;
 use craft\queue\Queue;
 use pixelwerft\datakeeper\DataKeeper;
+use pixelwerft\datakeeper\helpers\Snapshot;
 use pixelwerft\datakeeper\jobs\MaintenanceJob;
 use pixelwerft\datakeeper\maintenance\Action;
 use pixelwerft\datakeeper\maintenance\CheckTables;
@@ -78,10 +79,11 @@ class Maintenance extends Component
      * Puts an action into the queue and remembers it as pending.
      *
      * @param int|null $confirmed what the person saw and confirmed (see {@see run()})
+     * @param int|null $asOf when they saw it, as a Unix timestamp (see {@see run()})
      */
-    public function queue(string $id, ?int $confirmed, string $source = 'cp'): void
+    public function queue(string $id, ?int $confirmed, string $source = 'cp', ?int $asOf = null): void
     {
-        $jobId = QueueHelper::push(new MaintenanceJob(['id' => $id, 'confirmed' => $confirmed, 'source' => $source]), ttr: self::TTR);
+        $jobId = QueueHelper::push(new MaintenanceJob(['id' => $id, 'confirmed' => $confirmed, 'source' => $source, 'asOf' => $asOf]), ttr: self::TTR);
         $this->track($id, $jobId);
     }
 
@@ -222,15 +224,19 @@ class Maintenance extends Component
      *        more than that is skipped (status `changed`), so it never removes more than was shown
      * @param string $source who runs it: `cp`, `console`
      * @param callable(int, int): void|null $progress receives (done, total)
+     * @param int|null $asOf when the person saw the numbers (Unix timestamp): an action that
+     *        {@see Action::snapshots()} then counts and removes only what was there at that moment, so data that
+     *        arrived since (change records of a running sync, for example) neither trips the guard nor goes
      * @return array{at: string, id: string, source: string, status: string, count: int, problems: string[]}
      *         `status` is `done`, `changed` or `failed`
      */
-    public function run(string $id, ?int $confirmed = null, string $source = 'console', ?callable $progress = null): array
+    public function run(string $id, ?int $confirmed = null, string $source = 'console', ?callable $progress = null, ?int $asOf = null): array
     {
         $action = $this->action($id);
         if ($action === null) {
             throw new \InvalidArgumentException("Unknown action: $id");
         }
+        $action->asOf(Snapshot::at($asOf, time()));
 
         $report = [
             'at' => (new \DateTime())->format(DATE_ATOM),

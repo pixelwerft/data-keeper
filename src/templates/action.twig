@@ -22,6 +22,9 @@
         {{ actionInput('data-keeper/maintenance/run') }}
         <input type="hidden" name="id" value="{{ action.id }}">
         <input type="hidden" name="confirmedCount" value="{{ preview.count }}">
+        {% if asOf ?? null %}
+          <input type="hidden" name="asOf" value="{{ asOf|hash }}">
+        {% endif %}
         <p><strong>{{ action.amount(preview.count) }}</strong>{% if preview.mb is not null %} · {{ m.num(preview.mb) }} MB{% endif %}</p>
         {% if preview.sample|length %}
           <ul class="dk-plain light">{% for line in preview.sample %}<li>{{ line }}</li>{% endfor %}</ul>

@@ -18,6 +18,9 @@ class MaintenanceJob extends BaseJob
     /** @var int|null what the person confirmed; an action that would now remove more is skipped */
     public ?int $confirmed = null;
 
+    /** @var int|null when the person saw the numbers (Unix timestamp); an action that can, removes only what was there then */
+    public ?int $asOf = null;
+
     /** @var string who started it: `cp`, `console` */
     public string $source = 'cp';
 
@@ -36,7 +39,7 @@ class MaintenanceJob extends BaseJob
                 if ($total > 0) {
                     $this->setProgress($queue, 0.9 * $done / $total);
                 }
-            });
+            }, $this->asOf);
 
             $this->setProgress($queue, 0.95);
             $plugin->measurements->measure();

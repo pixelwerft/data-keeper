@@ -13,8 +13,24 @@ use pixelwerft\datakeeper\models\Settings;
  */
 abstract class Rule
 {
+    /** The moment the age limit counts back from; null: now (see {@see asOf()}). */
+    protected ?\DateTimeImmutable $asOf = null;
+
     public function __construct(protected Settings $settings)
     {
+    }
+
+    /**
+     * Counts the age limit back from a fixed moment instead of from now: the moment a person saw the numbers. What is
+     * old enough then is what was shown; what only becomes old enough afterwards waits for the next run. With an earlier
+     * moment a rule can only find less than it would find now, never more.
+     *
+     * @return $this
+     */
+    public function asOf(?\DateTimeInterface $at): static
+    {
+        $this->asOf = $at ? \DateTimeImmutable::createFromInterface($at) : null;
+        return $this;
     }
 
     /** Stable identifier, used in the console (`--rule=`), in logs and in the notification state. */
@@ -56,6 +72,7 @@ abstract class Rule
 
     protected function cutoff(int $days): \DateTime
     {
-        return (new \DateTime('now', new \DateTimeZone('UTC')))->modify("-$days days");
+        $from = $this->asOf ? \DateTime::createFromImmutable($this->asOf) : new \DateTime('now');
+        return $from->setTimezone(new \DateTimeZone('UTC'))->modify("-$days days");
     }
 }

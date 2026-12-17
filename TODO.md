@@ -25,3 +25,4 @@
 - [x] Statistics tab, running status of actions, compressing backups, log files to keep, remote monitoring switch on the Information tab, released as `v1.6.0` (2026-11-18)
 - [x] Compiled templates cleared after an update, released as `v1.6.1` (2026-11-19)
 - [x] Queue watch, deleting several rows at once (backup files, measurements, last actions), an overview that survives a failing part, released as `v1.6.2` (2026-11-19)
+- [x] Clearing change records works while saves happen (removes only what was shown), cleanup age limits from the moment the page was shown, released as `v1.6.3` (2026-12-17)
